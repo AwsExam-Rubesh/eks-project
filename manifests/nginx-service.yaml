@@ -6,12 +6,12 @@ metadata:
   namespace: dev
 
 spec:
-  type: ClusterIP
+  type: LoadBalancer
 
   selector:
-    app: nginx-app
+    app: nginx
 
   ports:
     - protocol: TCP
       port: 80
-      targetPort: 80
+      targetPort: 8080
