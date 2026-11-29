@@ -50,14 +50,17 @@ pipeline {
 
         stage('SonarQube Code Analysis') {
             steps {
-                withSonarQubeEnv("${SONARQUBE_SERVER}") {
-                    sh '''
-                        sonar-scanner \
-                          -Dsonar.projectKey=eks-project-nginx \
-                          -Dsonar.projectName=eks-project-nginx \
-                          -Dsonar.sources=. \
-                          -Dsonar.exclusions=manifests/**,Jenkinsfile
-                    '''
+                scripts {
+                    def scannerHome = tool 'SonarScanner'
+                    withSonarQubeEnv("${SONARQUBE_SERVER}") {
+                        sh '''
+                            ${scannerHome}/bin/sonar-scanner \
+                              -Dsonar.projectKey=eks-project-nginx \
+                              -Dsonar.projectName=eks-project-nginx \
+                              -Dsonar.sources=. \
+                              -Dsonar.exclusions=manifests/**,Jenkinsfile
+                       '''
+                    }
                 }
             }
         }
