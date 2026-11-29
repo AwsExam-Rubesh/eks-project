@@ -4,9 +4,17 @@ kind: Deployment
 metadata:
   name: nginx-app
   namespace: dev
+  labels:
+    app: nginx
 
 spec:
   replicas: 3
+
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
 
   selector:
     matchLabels:
@@ -18,7 +26,6 @@ spec:
         app: nginx
 
     spec:
-      # Pod-level security context
       securityContext:
         runAsNonRoot: true
         runAsUser: 101
@@ -28,15 +35,44 @@ spec:
 
       containers:
         - name: nginx
-          image: nginx:1.27-alpine
+          image: nginx/nginx-unprivileged:1.31.8-alpine-slim
 
           ports:
             - containerPort: 8080
+              protocol: TCP
 
-          # Container-level security context
           securityContext:
+            runAsNonRoot: true
+            runAsUser: 101
+            runAsGroup: 101
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop:
                 - ALL
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"
