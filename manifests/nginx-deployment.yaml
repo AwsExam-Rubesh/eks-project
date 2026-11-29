@@ -18,22 +18,25 @@ spec:
         app: nginx
 
     spec:
+      # Pod-level security context
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+
       containers:
         - name: nginx
-
           image: nginx:1.27-alpine
 
           ports:
             - containerPort: 8080
 
+          # Container-level security context
           securityContext:
-            runAsNonRoot: true
-            runAsUser: 101
-            runAsGroup: 101
-
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
-
             capabilities:
               drop:
                 - ALL
