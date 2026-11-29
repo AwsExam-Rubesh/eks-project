@@ -50,8 +50,9 @@ pipeline {
 
         stage('SonarQube Code Analysis') {
             steps {
-                scripts {
+                script {
                     def scannerHome = tool 'SonarScanner'
+                    
                     withSonarQubeEnv("${SONARQUBE_SERVER}") {
                         sh '''
                             ${scannerHome}/bin/sonar-scanner \
